@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GlueStudio — Bağımsız Mobil Oyun Platformu</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --fg: #ffffff;
+      --line: #222222;
+      --surface: #0b0b0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      min-height: 100vh;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 76px;
+      padding: 12px 0;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      user-select: none;
+    }
+
+    .brand-mark {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 1.5px solid var(--fg);
+      background: var(--bg);
+      color: var(--fg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1.25rem;
+      letter-spacing: -0.03em;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: 0.02em;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button,
+    input,
+    textarea,
+    select {
+      font-family: inherit;
+      color: var(--fg);
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    button {
+      padding: 9px 15px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:hover {
+      background: var(--fg);
+      color: var(--bg);
+      border-color: var(--fg);
+    }
+
+    button.primary {
+      background: var(--fg);
+      color: var(--bg);
+      border-color: var(--fg);
+    }
+
+    button.primary:hover {
+      background: var(--bg);
+      color: var(--fg);
+      border-color: var(--fg);
+    }
+
+    button.ghost {
+      background: transparent;
+      color: var(--fg);
+      border-color: var(--line);
+    }
+
+    button.ghost:hover {
+      background: var(--fg);
+      color: var(--bg);
+      border-color: var(--fg);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--fg);
+      background: var(--bg);
+    }
+
+    .hero {
+      padding: 52px 0 36px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .hero h1 {
+      font-size: clamp(1.9rem, 4.2vw, 2.9rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin: 14px 0 12px;
+    }
+
+    .hero p {
+      max-width: 740px;
+      font-size: 1rem;
+    }
+
+    .hero-meta {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 20px 0;
+      border-bottom: 1px solid var(--line);
+      flex-wrap: wrap;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tab.active {
+      background: var(--fg);
+      color: var(--bg);
+      border-color: var(--fg);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+      padding: 28px 0 56px;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--bg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-cover {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      display: block;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .card-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .card-tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+    }
+
+    .card-footer {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 64px 24px;
+      text-align: center;
+      background: var(--bg);
+    }
+
+    .empty-state h2 {
+      font-size: 1.3rem;
+      margin-bottom: 8px;
+    }
+
+    .empty-state p {
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.86);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg);
+      border: 1px solid var(--fg);
+      border-radius: 14px;
+      padding: 22px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .modal-header h2 {
+      font-size: 1.2rem;
+    }
+
+    .section-box {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .section-box h3 {
+      font-size: 1rem;
+      margin-bottom: 8px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    label {
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    input,
+    textarea,
+    select {
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      width: 100%;
+    }
+
+    textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .notice {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+      margin-top: 12px;
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 24px 0;
+      font-size: 0.88rem;
+    }
+
+    @media (max-width: 600px) {
+      .nav {
+        align-items: flex-start;
+      }
+
+      .hero {
+        padding: 36px 0 28px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">G</div>
+        <div class="brand-name">GlueStudio</div>
+      </div>
+
+      <div class="nav-actions" id="navActions">
+        <span class="badge" id="statusBadge">Ziyaretçi</span>
+        <button type="button" class="ghost" id="openSettingsBtn">Ayarlar</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <span class="badge">GLUESTUDIO ANA DAĞITIM MERKEZİ</span>
+      <h1>GlueStudio Mobil Oyunlar</h1>
+      <p>
+        GlueStudio bünyesinde geliştirilen mobil oyunların, ilk etkinliklerin ve en yeni sürümlerin ana yayın noktası.
+        Oyunlar başka mağazalarda yer alsa bile ilk paylaşımlar, ilk etkinlikler ve en güncel içerikler önce burada yayınlanır.
+      </p>
+      <div class="hero-meta">
+        <span class="badge">Sadece Mobil (Android APK)</span>
+        <span class="badge">Ücretsiz İndirme</span>
+        <span class="badge">İlk Etkinlikler Burada</span>
+      </div>
+    </section>
+
+    <div class="toolbar">
+      <div class="tabs" role="tablist" aria-label="Oyun filtreleri">
+        <button type="button" class="tab active" data-filter="all">Tüm Oyunlar</button>
+        <button type="button" class="tab" data-filter="events">İlk Etkinlikler</button>
+        <button type="button" class="tab" data-filter="apk">Android APK</button>
+      </div>
+
+      <div class="nav-actions" id="adminToolbar" style="display: none;">
+        <button type="button" class="primary" id="openUploadBtn">+ Oyun Yükle (APK)</button>
+      </div>
+    </div>
+
+    <section class="grid" id="gamesGrid" aria-live="polite"></section>
+  </main>
+
+  <footer>
+    <div class="container">
+      GlueStudio — Bağımsız Mobil Oyun Stüdyosu. Tüm yeni sürümler ve ilk etkinlikler GlueStudio üzerinden paylaşılır.
+    </div>
+  </footer>
+
+  <!-- AYARLAR MODALI -->
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="settingsModalTitle">Ayarlar</h2>
+        <button type="button" class="ghost" data-close="settingsModal">Kapat</button>
+      </div>
+
+      <div class="section-box" id="adminLoginBox">
+        <h3>Yönetici Hesabına Geç</h3>
+        <form id="adminLoginForm">
+          <div class="form-group">
+            <label for="adminDisplayName">Yönetici Adı</label>
+            <input type="text" id="adminDisplayName" required placeholder="Görünecek adınızı girin" maxlength="32" />
+          </div>
+
+          <div class="form-group">
+            <label for="adminSecretCode">Yönetici Kodu</label>
+            <input type="password" id="adminSecretCode" required placeholder="Güçlü yönetici kodunu girin" />
+          </div>
+
+          <button type="submit" class="primary">Yönetici Olarak Gir</button>
+        </form>
+        <div class="notice" id="adminFeedback">Normal ziyaretçiler hesap açmadan oyunları indirebilir.</div>
+      </div>
+
+      <div class="section-box" id="adminActiveBox" style="display: none;">
+        <h3>Aktif Yönetici Hesabı</h3>
+        <p id="activeAdminText" style="margin-bottom: 12px; font-size: 0.92rem;"></p>
+        <div class="row-actions">
+          <button type="button" class="ghost" id="adminLogoutBtn">Yönetici Çıkışı Yap</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- YÖNETİCİ APK YÜKLEME MODALI -->
+  <div class="modal-backdrop" id="uploadModal" role="dialog" aria-modal="true" aria-labelledby="uploadModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="uploadModalTitle">Yeni Mobil Oyun Yükle (APK)</h2>
+        <button type="button" class="ghost" data-close="uploadModal">Kapat</button>
+      </div>
+
+      <form id="uploadForm">
+        <div class="form-group">
+          <label for="gameName">Oyun Adı</label>
+          <input type="text" id="gameName" required placeholder="Oyun adını girin" />
+        </div>
+
+        <div class="form-group">
+          <label for="gameType">Yayın Alanı</label>
+          <select id="gameType">
+            <option value="apk">Android APK</option>
+            <option value="events">İlk Etkinlikler (APK)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="gameVer">Sürüm</label>
+          <input type="text" id="gameVer" value="v1.0.0" required />
+        </div>
+
+        <div class="form-group">
+          <label for="gameSummary">Açıklama / Etkinlik Bilgisi</label>
+          <textarea id="gameSummary" required placeholder="Oyun veya ilk etkinlik hakkında bilgi yazın..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="gameCover">Oyun Görseli (Kapak)</label>
+          <input type="file" id="gameCover" accept="image/*" required />
+        </div>
+
+        <div class="form-group">
+          <label for="gameApk">Oyun Dosyası (.apk)</label>
+          <input type="file" id="gameApk" accept=".apk,application/vnd.android.package-archive" required />
+        </div>
+
+        <button type="submit" class="primary">Oyunu Yayınla</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Yönetici kodu hash değeri ("GS#9xK4mP2vL8qR7zW3" için SHA-256)
+    const ADMIN_CODE_HASH = "30d680a5634340e1f2f0047892634218a967725d277c20a790878a521b5be6f3";
+
+    const state = {
+      adminName: null,
+      filter: "all",
+      games: []
+    };
+
+    async function sha256Hex(text) {
+      const data = new TextEncoder().encode(text);
+      const digest = await crypto.subtle.digest("SHA-256", data);
+      return Array.from(new Uint8Array(digest))
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("");
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    document.querySelectorAll("[data-close]").forEach((btn) => {
+      btn.addEventListener("click", () => closeModal(btn.dataset.close));
+    });
+
+    document.querySelectorAll(".modal-backdrop").forEach((backdrop) => {
+      backdrop.addEventListener("click", (e) => {
+        if (e.target === backdrop) backdrop.classList.remove("open");
+      });
+    });
+
+    function syncUI() {
+      const isAdmin = Boolean(state.adminName);
+      const badge = document.getElementById("statusBadge");
+      const adminToolbar = document.getElementById("adminToolbar");
+      const loginBox = document.getElementById("adminLoginBox");
+      const activeBox = document.getElementById("adminActiveBox");
+      const activeText = document.getElementById("activeAdminText");
+
+      if (isAdmin) {
+        badge.textContent = `${state.adminName} · Yönetici`;
+        loginBox.style.display = "none";
+        activeBox.style.display = "block";
+        activeText.textContent = `Oturum açan yönetici: ${state.adminName}`;
+      } else {
+        badge.textContent = "Ziyaretçi";
+        loginBox.style.display = "block";
+        activeBox.style.display = "none";
+      }
+
+      adminToolbar.style.display = isAdmin ? "flex" : "none";
+      renderGames();
+    }
+
+    function renderGames() {
+      const isAdmin = Boolean(state.adminName);
+      const grid = document.getElementById("gamesGrid");
+      const filtered = state.games.filter((item) => {
+        if (state.filter === "all") return true;
+        return item.type === state.filter;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-state">
+            <h2>Henüz yayınlanmış oyun yok</h2>
+            <p>
+              ${
+                isAdmin
+                  ? "Yönetici hesabınız aktif. Üstteki '+ Oyun Yükle (APK)' butonuyla ilk oyunu ekleyebilirsiniz."
+                  : "Yeni mobil oyunlar ve ilk etkinlikler yayınlandığında burada indirilebilir olacak."
+              }
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered
+        .map(
+          (game) => `
+          <article class="card">
+            <img class="card-cover" src="${game.coverUrl}" alt="${game.title}" />
+            <div class="card-body">
+              <div class="card-tags">
+                <span class="badge">${game.type === "events" ? "İlk Etkinlik · APK" : "Android APK"}</span>
+                <span class="badge">${game.version}</span>
+              </div>
+              <h3 class="card-title">${game.title}</h3>
+              <p>${game.description}</p>
+              <div class="card-footer">
+                <a href="${game.apkUrl}" download="${game.apkFileName}" style="text-decoration: none;">
+                  <button type="button" class="primary">APK İndir</button>
+                </a>
+                ${
+                  isAdmin
+                    ? `<button type="button" class="ghost" onclick="deleteGame('${game.id}')">Sil</button>`
+                    : ""
+                }
+              </div>
+            </div>
+          </article>
+        `
+        )
+        .join("");
+    }
+
+    function deleteGame(id) {
+      if (!state.adminName) return;
+      state.games = state.games.filter((g) => g.id !== id);
+      renderGames();
+    }
+
+    document.getElementById("openSettingsBtn").addEventListener("click", () => openModal("settingsModal"));
+    document.getElementById("openUploadBtn").addEventListener("click", () => openModal("uploadModal"));
+
+    document.getElementById("adminLoginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("adminDisplayName").value.trim();
+      const code = document.getElementById("adminSecretCode").value;
+      const feedback = document.getElementById("adminFeedback");
+
+      if (!name || !code) return;
+
+      const inputHash = await sha256Hex(code);
+      if (inputHash !== ADMIN_CODE_HASH) {
+        feedback.textContent = "Yönetici kodu hatalı.";
+        return;
+      }
+
+      state.adminName = name;
+      document.getElementById("adminSecretCode").value = "";
+      feedback.textContent = "Yönetici girişi başarılı.";
+      syncUI();
+      closeModal("settingsModal");
+    });
+
+    document.getElementById("adminLogoutBtn").addEventListener("click", () => {
+      state.adminName = null;
+      document.getElementById("adminDisplayName").value = "";
+      document.getElementById("adminFeedback").textContent = "Yönetici çıkışı yapıldı.";
+      syncUI();
+    });
+
+    document.querySelectorAll(".tab[data-filter]").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".tab[data-filter]").forEach((t) => t.classList.remove("active"));
+        tab.classList.add("active");
+        state.filter = tab.dataset.filter;
+        renderGames();
+      });
+    });
+
+    document.getElementById("uploadForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!state.adminName) return;
+
+      const title = document.getElementById("gameName").value.trim();
+      const type = document.getElementById("gameType").value;
+      const version = document.getElementById("gameVer").value.trim() || "v1.0.0";
+      const description = document.getElementById("gameSummary").value.trim();
+      const coverFile = document.getElementById("gameCover").files[0];
+      const apkFile = document.getElementById("gameApk").files[0];
+
+      if (!coverFile || !apkFile) return;
+
+      const coverUrl = URL.createObjectURL(coverFile);
+      const apkUrl = URL.createObjectURL(apkFile);
+
+      state.games.unshift({
+        id: String(Date.now()),
+        title,
+        type,
+        version,
+        description,
+        coverUrl,
+        apkUrl,
+        apkFileName: apkFile.name || `${title.toLowerCase().replace(/\s+/g, "-")}.apk`
+      });
+
+      e.target.reset();
+      document.getElementById("gameVer").value = "v1.0.0";
+      closeModal("uploadModal");
+      renderGames();
+    });
+
+    syncUI();
+  </script>
+</body>
+</html>
